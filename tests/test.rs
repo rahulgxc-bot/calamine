@@ -3765,6 +3765,40 @@ fn test_ods_tabs_line_breaks() {
 }
 
 #[test]
+fn test_ods_cdata_cell_text() {
+    // Test that CDATA sections in the text of a string cell are read as literal
+    // text. See issue #944.
+    let mut ods: Ods<_> = wb("ods_cdata.ods");
+    let range = ods.worksheet_range("Sheet1").unwrap();
+
+    range_eq!(
+        range,
+        [
+            [
+                String("escaped text".to_string()),
+                String("cost < 8 & 9".to_string())
+            ],
+            [
+                String("only CDATA".to_string()),
+                String("cost < 8 & 9".to_string())
+            ],
+            [
+                String("mixed".to_string()),
+                String("pre<x>&post".to_string())
+            ],
+            [
+                String("literal entity in a span".to_string()),
+                String("left&amp;right".to_string())
+            ],
+            [
+                String("two paragraphs".to_string()),
+                String("Line 1\nLine 2".to_string())
+            ]
+        ]
+    );
+}
+
+#[test]
 fn test_ods_large_space_count() {
     // Test that the spaces that text:s elements add to an ods cell are capped
     // at the maximum length of an Excel cell string, so that a large count
